@@ -1,0 +1,31 @@
+{
+  "name": "台日韓天氣",
+  "short_name": "台日韓天氣",
+  "lang": "zh-Hant",
+  "description": "台日韓即時天氣、逐時預報、10 日預報、雷達回波、各機場天氣、颱風與地震資訊",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0c0d1f",
+  "theme_color": "#141530",
+  "icons": [
+    {
+      "src": "icon-192-v1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-v1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon-v1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
