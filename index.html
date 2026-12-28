@@ -248,7 +248,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
 
-/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在內容最上方颱風列上、預設全部打開：航班作業區在左側欄、內容預報→雷達→10日預報→機場天氣、航班切另一頁上方 v30；台灣地點預設冬山羅東宜蘭、其餘收合 */
+/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在內容最上方颱風列上、預設全部打開：航班作業區在左側欄、內容預報→雷達→10日預報→機場天氣、航班切另一頁上方 v31；台灣地點預設冬山羅東宜蘭、其餘收合 */
 .wx-side .wx-flight-card{margin:0;padding:12px;border-radius:14px}
 .wx-side .wx-flight-card .wx-subhead{flex-direction:column;align-items:stretch}
 .wx-side .wx-flight-card .wx-subhead .wx-pill{width:100%;text-align:center;min-height:38px}
@@ -318,7 +318,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
  body.wx-nav-open{overflow:hidden}
 }
 </style>
-<meta name="app-version" content="v30">
+<meta name="app-version" content="v31">
 </head>
 <body>
 <header class="app-hd">
@@ -326,7 +326,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="台日韓天氣">
     <h1>台日韓天氣</h1>
-    <span class="app-ver">v30</span>
+    <span class="app-ver">v31</span>
   </div>
 </header>
 <main id="app"></main>
@@ -1868,7 +1868,7 @@ function wxFlightCardHtml(){
   var globeHtml=wxFlt.globe?'<div style="margin-top:10px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(56,189,248,.55);background:#0f172a"><iframe src="https://globe.adsb.lol/?lat='+loc.lat+'&lon='+loc.lon+'&zoom=7" title="即時天空航機雷達" style="width:100%;height:480px;border:0;display:block" loading="lazy"></iframe></div>':"";
   var leftHtml='<section class="wx-card wx-flight-card" style="background:linear-gradient(155deg,rgba(14,116,144,.34),rgba(30,58,138,.3));border:1.5px solid rgba(56,189,248,.62);box-shadow:0 6px 20px rgba(14,165,233,.16)"><div class="wx-subhead"><h3 style="color:#fef08a;font-size:16.5px">🛫 航班即時追蹤</h3></div>'+
     '<form id="wxFltForm" style="display:flex;gap:6px;margin-top:6px"><input type="text" id="wxFltInput" value="'+esc(wxFlt.q)+'" placeholder="輸入班號：BR198、CI100、JX800、IT200" autocomplete="off" style="flex:1;min-width:0;font-size:15px;font-weight:700;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(125,211,252,.7);background:rgba(15,23,42,.58);color:#ffffff;outline:none;text-transform:uppercase"><button type="submit" class="wx-pill" style="padding:8px 16px;font-size:14px;font-weight:900;background:#facc15;border-color:#fde047;color:#111827">追蹤</button></form>'+
-    hist+'<button type="button" class="wx-pill" data-wxflt="globe" style="width:100%;margin-top:8px;min-height:38px;padding:4px 10px;font-size:12.5px;background:'+(wxFlt.globe?"#38bdf8":"rgba(56,189,248,.22)")+';border-color:#38bdf8;color:'+(wxFlt.globe?"#0f172a":"#e0f2fe")+';font-weight:800">'+(wxFlt.globe?"收合天空雷達":"🗺️ 滿天航機雷達（航班頁顯示）")+'</button></section>';
+    hist+'<button type="button" class="wx-pill" data-wxflt="globe" style="width:100%;margin-top:8px;min-height:38px;padding:4px 10px;font-size:12.5px;background:'+(wxFlt.globe?"#38bdf8":"rgba(56,189,248,.22)")+';border-color:#38bdf8;color:'+(wxFlt.globe?"#0f172a":"#e0f2fe")+';font-weight:800">'+(wxFlt.globe?"收合天空雷達":"🗺️ 滿天航機雷達")+'</button></section>';
   var rightHtml=(body||globeHtml)?'<section class="wx-card wx-flight-result" id="wxFlightResult" style="background:linear-gradient(155deg,rgba(14,116,144,.34),rgba(30,58,138,.3));border:1.5px solid rgba(56,189,248,.62);box-shadow:0 6px 20px rgba(14,165,233,.16)"><div class="wx-subhead"><h3 style="color:#fef08a;font-size:16.5px">🛫 航班追蹤結果</h3><button type="button" class="wx-pill" data-wxflt="globe" style="padding:4px 10px;font-size:12px;background:'+(wxFlt.globe?"#38bdf8":"rgba(56,189,248,.22)")+';border-color:#38bdf8;color:'+(wxFlt.globe?"#0f172a":"#e0f2fe")+';font-weight:800">'+(wxFlt.globe?"收合天空雷達":"🗺️ 滿天航機雷達")+'</button></div>'+body+globeHtml+'<details style="margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(15,23,42,.38);border:1px solid rgba(125,211,252,.28)"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#bae6fd;list-style:none">ⓘ 查詢說明（點開看）</summary><ul style="margin:6px 0 2px;padding-left:18px;font-size:12.5px;line-height:1.65;color:#e0f2fe"><li><b>停飛／延誤／登機門</b>：點「Google」最快最清楚。</li><li><b>排班與即時航跡</b>：Flightradar24 可看 Scheduled（排班）、Delayed（延誤）、Canceled（停飛）、Live（飛行中）。</li><li><b>聯營共掛班號</b>：若查無資料，改點「Google」會自動對應實際執飛班機。</li></ul></details></section>':"";
   return {left:leftHtml,right:rightHtml};
 }
