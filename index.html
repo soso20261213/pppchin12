@@ -247,15 +247,56 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-ap-body{flex:1;min-width:0;font-size:14.5px;line-height:1.4}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
+
+/* 左側天氣按鈕欄＋桌面加寬＋手機漢堡收合 v19；颱風地震常駐內容上方 v20 */
+.wx-ent-top{margin:0 0 10px}
+.wx-ent-top .wx-ty-entry{font-size:17px;min-height:56px}
+@media(max-width:899px){.wx-ent-top{gap:6px}.wx-ent-top .wx-ty-entry{font-size:15px;min-height:52px;padding:7px 10px}}
+#wxBurger{display:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f4f6fb;border-radius:10px;width:42px;height:42px;font-size:22px;line-height:1;cursor:pointer;flex:0 0 auto}
+.wx-layout{display:block}
+.wx-maincol{min-width:0}
+.wx-side-h{margin:12px 2px 6px;font-size:13px;font-weight:800;letter-spacing:.08em;color:rgba(186,230,253,.85)}
+.wx-side-h:first-child{margin-top:2px}
+.wx-side .wx-topbar{flex-direction:column;align-items:stretch;margin-bottom:0}
+.wx-side .wx-tabs{display:flex;flex-direction:column;border-radius:14px;overflow:visible}
+.wx-side .wx-tab{text-align:left;border-radius:10px;padding:10px 12px;font-size:16.5px}
+.wx-side .wx-topbar-actions{margin:8px 0 0}
+.wx-side .wx-topbar-actions .wx-pill{flex:1}
+.wx-side .wx-search{margin:10px 0 0}
+.wx-side .wx-search input{font-size:15.5px;padding:10px 12px;border-radius:12px}
+.wx-side .wx-pills{flex-direction:column;overflow:visible;margin:0;padding:0;gap:5px}
+.wx-side .wx-pills .wx-pill{width:100%;text-align:left;border-radius:11px;padding:9px 12px;min-height:40px}
+.wx-scrim{display:none}
+@media(min-width:900px){
+ main#app{max-width:1320px;padding:12px 18px 40px}
+ header.app-hd{padding:10px 22px}
+ .wx-shell{padding:16px}
+ .wx-layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start}
+ .wx-side{position:sticky;top:66px;max-height:calc(100vh - 82px);overflow-y:auto;scrollbar-width:thin;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11)}
+ .wx-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wx-daygrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .wx-tilemap,.wx-reg-map{max-width:620px}
+ .wx-imgbox img,.wx-ty-map,.wx-eq-img{max-width:860px}
+}
+@media(max-width:899px){
+ #wxBurger{display:block}
+ header.app-hd{justify-content:flex-start;gap:10px}
+ .wx-side{position:fixed;top:0;left:0;bottom:0;z-index:80;width:min(84vw,302px);overflow-y:auto;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px));background:#141530;border-right:1px solid rgba(255,255,255,.16);box-shadow:14px 0 34px rgba(0,0,0,.45);transform:translateX(-106%);transition:transform .24s ease}
+ body.wx-nav-open .wx-side{transform:translateX(0)}
+ .wx-scrim{display:block;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.52);opacity:0;pointer-events:none;transition:opacity .24s ease}
+ body.wx-nav-open .wx-scrim{opacity:1;pointer-events:auto}
+ body.wx-nav-open{overflow:hidden}
+}
 </style>
-<meta name="app-version" content="v18">
+<meta name="app-version" content="v20">
 </head>
 <body>
 <header class="app-hd">
+  <button type="button" id="wxBurger" aria-label="開啟天氣選單" aria-expanded="false">☰</button>
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="台日韓天氣">
     <h1>台日韓天氣</h1>
-    <span class="app-ver">v18</span>
+    <span class="app-ver">v20</span>
   </div>
 </header>
 <main id="app"></main>
@@ -1389,8 +1430,9 @@ function wxShHours(box,hs){
 var wxSh={busy:false,file:null,html:"",name:"",miss:0,list:[],imgs:""};
 function wxShStatic(html){
   var t=document.createElement("template");t.innerHTML=html;var r=t.content;
-  r.querySelectorAll("input,label,select,.wx-topbar,.wx-ent,.wx-search,.wx-pills,.wx-ty-bar,.wx-ty-tabs,.wx-ty-grid,.wx-seg,[data-wxshare],[data-wxty],[data-wxeq=more],[data-wxeq=cat],[data-wx=toggle-fav],[data-wx=reset-day],[data-wx$=refresh]").forEach(function(e){e.remove();});
+  r.querySelectorAll("input,label,select,.wx-side,.wx-scrim,.wx-topbar,.wx-ent,.wx-search,.wx-pills,.wx-ty-bar,.wx-ty-tabs,.wx-ty-grid,.wx-seg,[data-wxshare],[data-wxty],[data-wxeq=more],[data-wxeq=cat],[data-wx=toggle-fav],[data-wx=reset-day],[data-wx$=refresh]").forEach(function(e){e.remove();});
   /* 官方網站的連結留著；包住圖片的連結拆掉 */
+  r.querySelectorAll(".wx-layout").forEach(function(e){e.removeAttribute("class");});
   r.querySelectorAll("a").forEach(function(a){if(a.querySelector("img"))a.replaceWith.apply(a,[].slice.call(a.childNodes));else if(a.setAttribute("rel","noopener noreferrer"),!/^https:\/\/([\w-]+\.)*(cwa\.gov\.tw|jma\.go\.jp|weather\.go\.kr|usgs\.gov)\//.test(a.getAttribute("href")||""))a.remove();});
   r.querySelectorAll("p,span").forEach(function(p){if(/^點任一機場|點選城市可切換/.test(p.textContent)||p.tagName==="P"&&!p.textContent.trim()&&!p.children.length)p.remove();});
   r.querySelectorAll("button").forEach(function(b){var d=document.createElement("div");d.className=b.className;if(b.getAttribute("style"))d.setAttribute("style",b.getAttribute("style"));while(b.firstChild)d.appendChild(b.firstChild);b.replaceWith(d);});
@@ -1817,9 +1859,9 @@ function weatherTabHtml(){
   if(wxState.loadedId!==wxState.loc.id&&!wxState.loading)setTimeout(function(){wxLoadWeather(false);},0);
   if(wxState.apCountry!==wxState.country&&!wxState.apLoading)setTimeout(function(){wxLoadAirports(false);},0);
   var loc=wxState.loc,d=wxState.data,isFav=wxState.favs.some(function(f){return f.id===loc.id;});
-  var html='<div class="wx-shell" aria-label="台日韓即時天氣">';
+  var html='<div class="wx-shell" aria-label="台日韓即時天氣"><div class="wx-layout"><aside class="wx-side" aria-label="天氣選單"><div class="wx-side-h">國家</div>';
   html+='<div class="wx-topbar"><div class="wx-tabs">'+WX_COUNTRIES.map(function(c){return '<button type="button" class="wx-tab'+(wxState.country===c.id?" on":"")+'" data-wx="country" data-wx-val="'+c.id+'">'+c.name+'</button>';}).join("")+'</div><div class="wx-topbar-actions"><button type="button" class="wx-pill" data-wxshare="1" style="padding:6px 11px">📤 分享</button><button type="button" class="wx-pill" data-wx="refresh" aria-label="更新" style="padding:6px 11px">↻</button></div></div>';
-  html+='<div class="wx-ent">'+wxTyEntryHtml()+wxEqEntryHtml()+'</div>';
+  html+='<div class="wx-side-h">地點</div>';
   html+='<div class="wx-search"><input type="text" id="wxSearchInput" value="'+esc(wxState.query)+'" placeholder="🔍 搜尋台日韓鄉鎮市區（例：礁溪、京都、釜山）" autocomplete="off">';
   if(wxState.query.trim()){
     html+='<div class="wx-drop">'+(wxState.searching?'<button type="button" disabled>搜尋中…</button>':wxState.hits.length?wxState.hits.map(function(h,i){return '<button type="button" data-wx="pick-hit" data-wx-val="'+i+'"><span>'+esc(h.fullName)+'</span><span class="small dim">'+h.country+'</span></button>';}).join(""):'<button type="button" disabled>找不到相符地點</button>')+'</div>';
@@ -1827,8 +1869,9 @@ function weatherTabHtml(){
   html+='</div>';
   html+='<div class="wx-pills">'+(WX_PRESETS[wxState.country]||[]).map(function(p){return '<button type="button" class="wx-pill'+(loc.id===p.id?" on":"")+'" data-wx="loc" data-wx-val="'+p.id+'">'+esc(p.name)+'</button>';}).join("")+'</div>';
   if(wxState.favs.length){
-    html+='<div class="wx-pills">'+wxState.favs.map(function(p){return '<button type="button" class="wx-pill fav'+(loc.id===p.id?" on":"")+'" data-wx="fav-loc" data-wx-val="'+esc(p.id)+'">★ '+esc(p.name)+'</button>';}).join("")+'</div>';
+    html+='<div class="wx-side-h">★ 收藏</div><div class="wx-pills">'+wxState.favs.map(function(p){return '<button type="button" class="wx-pill fav'+(loc.id===p.id?" on":"")+'" data-wx="fav-loc" data-wx-val="'+esc(p.id)+'">★ '+esc(p.name)+'</button>';}).join("")+'</div>';
   }
+  html+='</aside><div class="wx-scrim" data-wxnav="close"></div><div class="wx-maincol"><div class="wx-ent wx-ent-top" aria-label="颱風與地震">'+wxTyEntryHtml()+wxEqEntryHtml()+'</div>';
   var isJpKr=(wxState.country==="JP"||wxState.country==="KR");
   var heroScene=d?wxSceneKey(d.cur.code,d.cur.isDay,{temp:d.cur.temp,prob:d.cur.prob,snow:d.cur.snow,isJpKr:isJpKr}):"";
   var curSnow=d&&(heroScene==="snow");
@@ -1902,7 +1945,7 @@ function weatherTabHtml(){
       return '<button type="button" class="wx-ap-row" data-wx="pick-ap" data-wx-val="'+idx+'"><div class="wx-ap-code">'+ap.code+'</div><div class="wx-ap-body"><div class="wx-ap-name">'+esc(ap.name)+'</div><div class="dim">'+esc(meta)+'</div></div><div class="wx-ap-right">'+(ad?((am?am.e+" ":"")+ad.temp+"°"):"—")+'</div></button>';
     }).join("");
   }
-  html+='<p class="small dim" style="margin:8px 0 0">點任一機場可直接查看該機場 24 小時與 7/14/21 天預報。</p></section></div>';
+  html+='<p class="small dim" style="margin:8px 0 0">點任一機場可直接查看該機場 24 小時與 7/14/21 天預報。</p></section></div></div></div>';
   return html;
 }
 document.addEventListener("click",function(e){
@@ -1976,6 +2019,20 @@ function render(){
   if(app)app.innerHTML=weatherTabHtml();
 }
 render();
+</script>
+<script>
+(function(){
+ function setNav(open){document.body.classList.toggle("wx-nav-open",!!open);var b=document.getElementById("wxBurger");if(b){b.setAttribute("aria-expanded",open?"true":"false");b.setAttribute("aria-label",open?"關閉天氣選單":"開啟天氣選單");b.textContent=open?"✕":"☰";}}
+ document.addEventListener("click",function(e){
+   var t=e.target;
+   if(t&&t.closest&&t.closest("#wxBurger")){setNav(!document.body.classList.contains("wx-nav-open"));return;}
+   if(t&&t.closest&&t.closest(".wx-scrim")){setNav(false);return;}
+   var b=t&&t.closest&&t.closest("[data-wx],[data-wxty],[data-wxeq]");
+   if(b&&window.innerWidth<900){var a=b.getAttribute("data-wx")||b.getAttribute("data-wxty")||b.getAttribute("data-wxeq");if(["country","loc","fav-loc","pick-hit","open"].indexOf(a)>=0)setNav(false);}
+ });
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")setNav(false);});
+ window.addEventListener("resize",function(){if(window.innerWidth>=900)setNav(false);});
+})();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
