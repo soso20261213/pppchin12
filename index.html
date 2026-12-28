@@ -248,7 +248,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
 
-/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在颱風列上方、功能列移上方、地區搜尋在天氣預報第二層、雷達回波掛回天氣預報下方 v25；台灣地點預設冬山羅東宜蘭、其餘收合 */
+/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在內容最上方颱風列上、預設全部打開：航班作業區在左側欄、內容預報→雷達→機場天氣、功能鈕只跳轉 v27；台灣地點預設冬山羅東宜蘭、其餘收合 */
 .wx-side .wx-flight-card{margin:0;padding:12px;border-radius:14px}
 .wx-side .wx-flight-card .wx-subhead{flex-direction:column;align-items:stretch}
 .wx-side .wx-flight-card .wx-subhead .wx-pill{width:100%;text-align:center;min-height:38px}
@@ -273,12 +273,13 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-side .wx-ap-body{font-size:13.5px}
 .wx-side .wx-ap-right{font-size:14.5px}
 .wx-viewbtn{width:100%;text-align:left;border-radius:11px;padding:10px 12px;min-height:42px;margin:0 0 5px;font-size:15.5px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#f4f6fb}.wx-viewbtn.on{background:rgba(56,189,248,.28);border-color:#38bdf8;color:#fff}
-.wx-funcbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
-.wx-funcbar .wx-viewbtn{margin:0;text-align:center;padding:10px 4px;white-space:nowrap}
+.wx-funcbar{display:flex;flex-direction:column;gap:5px;margin:0}
+.wx-funcbar .wx-viewbtn{margin:0;text-align:left;padding:10px 12px;white-space:nowrap}
 .wx-maincol .wx-topbar{margin-bottom:8px}
 .wx-maincol .wx-search{margin:0 0 10px}
 @media(max-width:899px){.wx-funcbar .wx-viewbtn{font-size:15px;min-height:44px}}
 .wx-ent-top{margin:0 0 10px}
+#wxWeatherAnchor,#wxRadarCard,#wxAirportCard,#wxFlightAnchor{scroll-margin-top:76px}
 .wx-ent-top .wx-ty-entry{font-size:17px;min-height:56px}
 @media(max-width:899px){.wx-ent-top{gap:6px}.wx-ent-top .wx-ty-entry{font-size:15px;min-height:52px;padding:7px 10px}}
 #wxBurger{display:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f4f6fb;border-radius:10px;width:42px;height:42px;font-size:22px;line-height:1;cursor:pointer;flex:0 0 auto}
@@ -317,7 +318,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
  body.wx-nav-open{overflow:hidden}
 }
 </style>
-<meta name="app-version" content="v25">
+<meta name="app-version" content="v27">
 </head>
 <body>
 <header class="app-hd">
@@ -325,7 +326,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="台日韓天氣">
     <h1>台日韓天氣</h1>
-    <span class="app-ver">v25</span>
+    <span class="app-ver">v27</span>
   </div>
 </header>
 <main id="app"></main>
@@ -1483,7 +1484,7 @@ function wxShRadar(){
 function wxShWeather(){
   var keep=[wxState.selDate,wxTy.page,wxEq.page,wxState.view],d=wxState.data,G=WX_REGION[wxState.country];wxShA=wxShAudit(d);wxTy.page=wxEq.page=false;
   try{
-    wxState.selDate="";wxState.view="weather";var main=wxShStatic(weatherTabHtml());main.querySelector(".wx-maincol").insertAdjacentHTML("beforeend",wxShStr(wxShStatic(wxAirportCardHtml())));var rows=main.querySelectorAll(".wx-dayrow"),hb=main.querySelector(".wx-hourly");
+    wxState.selDate="";wxState.view="weather";var main=wxShStatic(weatherTabHtml());var rows=main.querySelectorAll(".wx-dayrow"),hb=main.querySelector(".wx-hourly");
     if(hb){wxShHours(hb,d.hourly);if(wxShA.now.length)hb.insertAdjacentHTML("afterend",wxShFlag({bad:wxShA.now.join("；")}));}
     main.querySelectorAll("a").forEach(function(a){if(a.closest("section").querySelector(".wx-alerts")){a.setAttribute("href",G.warn);a.textContent="↗ "+G.wl;}});
     /* 10 日預報每一天都能點開看逐時 */
@@ -1885,7 +1886,7 @@ document.addEventListener("click",function(e){
 /* 雷達回波、機場天氣列左側 v22（分享存檔時由 wxShWeather 補回主欄） */
 function wxRadarCardHtml(loc){
   var h='';
-  h+='<section class="wx-card wx-radar-card"><div class="wx-subhead"><h3>雷達回波與雨量圖</h3>';
+  h+='<section class="wx-card wx-radar-card" id="wxRadarCard"><div class="wx-subhead"><h3>雷達回波與雨量圖</h3>';
   if(wxState.country==="TW"){
     h+='<div class="wx-seg"><button type="button" class="'+(wxState.radarTab==="tw"?"on":"")+'" data-wx="radar" data-wx-val="tw">臺灣鄰近</button><button type="button" class="'+(wxState.radarTab==="wide"?"on":"")+'" data-wx="radar" data-wx-val="wide">大範圍</button><button type="button" class="'+(wxState.radarTab==="rain"?"on":"")+'" data-wx="radar" data-wx-val="rain">累積雨量</button></div></div>';
     var imgUrl=wxState.radarTab==="wide"?"https://www.cwa.gov.tw/Data/radar/CV1_3600.png":wxState.radarTab==="rain"?"https://www.cwa.gov.tw/Data/rainfall/QZJ.jpg":"https://www.cwa.gov.tw/Data/radar/CV1_TW_3600.png";
@@ -1908,7 +1909,7 @@ function wxRadarCardHtml(loc){
 function wxAirportCardHtml(){
   var h='';
   var apList=WX_AIRPORTS[wxState.country]||[],apData=wxState.aps[wxState.country]||[];
-  h+='<section class="wx-card wx-airport-card"><div class="wx-subhead"><h3>✈️ 各機場即時天氣</h3><button type="button" class="wx-pill" data-wx="ap-refresh" style="padding:4px 10px;font-size:12px">↻ 更新</button></div>';
+  h+='<section class="wx-card wx-airport-card" id="wxAirportCard"><div class="wx-subhead"><h3>✈️ 各機場即時天氣</h3><button type="button" class="wx-pill" data-wx="ap-refresh" style="padding:4px 10px;font-size:12px">↻ 更新</button></div>';
   if(wxState.apLoading&&!apData.length)h+='<p class="dim" style="margin:4px 0 0">正在讀取各機場天氣…</p>';
   else if(wxState.apErr)h+='<p style="color:#fda4af;margin:4px 0 0">'+esc(wxState.apErr)+'</p>';
   else{
@@ -1927,6 +1928,9 @@ function weatherTabHtml(){
   if(wxState.apCountry!==wxState.country&&!wxState.apLoading)setTimeout(function(){wxLoadAirports(false);},0);
   var loc=wxState.loc,d=wxState.data,isFav=wxState.favs.some(function(f){return f.id===loc.id;});
   var html='<div class="wx-shell" aria-label="台日韓即時天氣"><div class="wx-layout"><aside class="wx-side" aria-label="天氣選單">';
+  /* 預設全部打開；功能鈕只作跳轉定位，航班追蹤作業區在左側欄 */
+  html+='<div class="wx-side-h">功能</div><div class="wx-funcbar" aria-label="功能">'+[["weather","🌤️ 天氣預報"],["flight","🛫 航班追蹤"],["airport","✈️ 機場天氣"]].map(function(v){return '<button type="button" class="wx-viewbtn" data-wx="jump" data-wx-val="'+v[0]+'">'+v[1]+'</button>';}).join("")+'</div>';
+  html+='<div id="wxFlightAnchor" style="margin-top:10px">'+wxFlightCardHtml()+'</div>';
   html+='<div class="wx-side-h">地點</div>';
   var presetList=WX_PRESETS[wxState.country]||[];
   var locExpanded=wxState.country!=="TW"||(wxState.locOpen===null?presetList.slice(3).some(function(p){return p.id===loc.id;}):wxState.locOpen);
@@ -1938,14 +1942,11 @@ function weatherTabHtml(){
     html+='<div class="wx-side-h">★ 收藏</div><div class="wx-pills">'+wxState.favs.map(function(p){return '<button type="button" class="wx-pill fav'+(loc.id===p.id?" on":"")+'" data-wx="fav-loc" data-wx-val="'+esc(p.id)+'">★ '+esc(p.name)+'</button>';}).join("")+'</div>';
   }
   html+='</aside><div class="wx-scrim" data-wxnav="close"></div><div class="wx-maincol">';
-  /* 國家列在颱風列上面；功能列移上方（雷達回波掛回天氣預報下方，不再獨立一頁） */
+  /* 國家列在內容最上方、颱風列上面；預報→雷達→機場天氣全部預設打開 */
   html+='<div class="wx-topbar"><div class="wx-tabs" aria-label="國家">'+WX_COUNTRIES.map(function(c){return '<button type="button" class="wx-tab'+(wxState.country===c.id?" on":"")+'" data-wx="country" data-wx-val="'+c.id+'">'+c.name+'</button>';}).join("")+'</div><div class="wx-topbar-actions"><button type="button" class="wx-pill" data-wxshare="1" style="padding:6px 11px">📤 分享</button><button type="button" class="wx-pill" data-wx="refresh" aria-label="更新" style="padding:6px 11px">↻</button></div></div>';
-  html+='<div class="wx-funcbar" aria-label="功能">'+[["weather","🌤️ 天氣預報"],["flight","🛫 航班追蹤"],["airport","✈️ 機場天氣"]].map(function(v){return '<button type="button" class="wx-viewbtn'+(wxState.view===v[0]?" on":"")+'" data-wx="view" data-wx-val="'+v[0]+'">'+v[1]+'</button>';}).join("")+'</div>';
   html+='<div class="wx-ent wx-ent-top" aria-label="颱風與地震">'+wxTyEntryHtml()+wxEqEntryHtml()+'</div>';
-  if(wxState.view==="flight")return html+wxFlightCardHtml()+'</div></div></div>';
-  if(wxState.view==="airport")return html+wxAirportCardHtml()+'</div></div></div>';
   /* 地區搜尋在天氣預報第二層（颱風列下方、預報內容上方） */
-  html+='<div class="wx-search"><input type="text" id="wxSearchInput" value="'+esc(wxState.query)+'" placeholder="🔍 搜尋台日韓鄉鎮市區（例：礁溪、京都、釜山）" autocomplete="off">';
+  html+='<div class="wx-search" id="wxWeatherAnchor"><input type="text" id="wxSearchInput" value="'+esc(wxState.query)+'" placeholder="🔍 搜尋台日韓鄉鎮市區（例：礁溪、京都、釜山）" autocomplete="off">';
   if(wxState.query.trim()){
     html+='<div class="wx-drop">'+(wxState.searching?'<button type="button" disabled>搜尋中…</button>':wxState.hits.length?wxState.hits.map(function(h,i){return '<button type="button" data-wx="pick-hit" data-wx-val="'+i+'"><span>'+esc(h.fullName)+'</span><span class="small dim">'+h.country+'</span></button>';}).join(""):'<button type="button" disabled>找不到相符地點</button>')+'</div>';
   }
@@ -1994,13 +1995,14 @@ function weatherTabHtml(){
     html+='</section>';
   }
   html+=wxRadarCardHtml(loc);
+  html+=wxAirportCardHtml();
   html+='</div></div></div>';
   return html;
 }
 document.addEventListener("click",function(e){
   var b=e.target&&e.target.closest&&e.target.closest("[data-wx]");if(!b)return;
   var act=b.getAttribute("data-wx"),val=b.getAttribute("data-wx-val");
-  if(act==="view"){wxState.view=val;render();scrollPageTop();}
+  if(act==="jump"){var tgt=document.getElementById(val==="flight"?"wxFlightAnchor":val==="airport"?"wxAirportCard":"wxWeatherAnchor");if(tgt)tgt.scrollIntoView({behavior:"smooth",block:"start"});}
   else if(act==="country"){wxState.view="weather";wxState.country=val;wxState.loc=WX_PRESETS[val][0];wxState.selDate="";wxState.data=null;wxState.query="";wxState.hits=[];wxState.apCountry="";wxState.locOpen=null;wxLoadWeather(true);wxLoadAirports(true);render();}
   else if(act==="loc-more"){var curOpen=wxState.locOpen===null?(WX_PRESETS.TW||[]).slice(3).some(function(x){return x.id===wxState.loc.id;}):wxState.locOpen;wxState.locOpen=!curOpen;render();}
   else if(act==="loc"){wxState.view="weather";var f=null;(WX_PRESETS[wxState.country]||[]).forEach(function(x){if(x.id===val)f=x;});if(f){wxState.loc=f;wxState.selDate="";wxState.data=null;wxLoadWeather(true);render();}}
@@ -2079,7 +2081,7 @@ render();
    if(t&&t.closest&&t.closest("#wxBurger")){setNav(!document.body.classList.contains("wx-nav-open"));return;}
    if(t&&t.closest&&t.closest(".wx-scrim")){setNav(false);return;}
    var b=t&&t.closest&&t.closest("[data-wx],[data-wxty],[data-wxeq]");
-   if(b&&window.innerWidth<900){var a=b.getAttribute("data-wx")||b.getAttribute("data-wxty")||b.getAttribute("data-wxeq");if(["country","loc","fav-loc","pick-hit","pick-ap","pick-reg","open","view"].indexOf(a)>=0)setNav(false);}
+   if(b&&window.innerWidth<900){var a=b.getAttribute("data-wx")||b.getAttribute("data-wxty")||b.getAttribute("data-wxeq");if(["country","loc","fav-loc","pick-hit","pick-ap","pick-reg","open"].indexOf(a)>=0||(a==="jump"&&b.getAttribute("data-wx-val")!=="flight"))setNav(false);}
  });
  document.addEventListener("keydown",function(e){if(e.key==="Escape")setNav(false);});
  window.addEventListener("resize",function(){if(window.innerWidth>=900)setNav(false);});
