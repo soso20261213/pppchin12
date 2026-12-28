@@ -248,7 +248,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
 
-/* 左側天氣按鈕欄＋桌面加寬＋手機漢堡收合 v19；颱風地震常駐內容上方 v20；航班追蹤列左側 v21；雷達回波、機場天氣列左側 v22；左側只留選項、內容回右側 v23；台灣地點預設冬山羅東宜蘭、其餘收合 v24 */
+/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在颱風列上方、功能列移上方、地區搜尋在天氣預報第二層、雷達回波掛回天氣預報下方 v25；台灣地點預設冬山羅東宜蘭、其餘收合 */
 .wx-side .wx-flight-card{margin:0;padding:12px;border-radius:14px}
 .wx-side .wx-flight-card .wx-subhead{flex-direction:column;align-items:stretch}
 .wx-side .wx-flight-card .wx-subhead .wx-pill{width:100%;text-align:center;min-height:38px}
@@ -273,6 +273,11 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-side .wx-ap-body{font-size:13.5px}
 .wx-side .wx-ap-right{font-size:14.5px}
 .wx-viewbtn{width:100%;text-align:left;border-radius:11px;padding:10px 12px;min-height:42px;margin:0 0 5px;font-size:15.5px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#f4f6fb}.wx-viewbtn.on{background:rgba(56,189,248,.28);border-color:#38bdf8;color:#fff}
+.wx-funcbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.wx-funcbar .wx-viewbtn{margin:0;text-align:center;padding:10px 4px;white-space:nowrap}
+.wx-maincol .wx-topbar{margin-bottom:8px}
+.wx-maincol .wx-search{margin:0 0 10px}
+@media(max-width:899px){.wx-funcbar .wx-viewbtn{font-size:15px;min-height:44px}}
 .wx-ent-top{margin:0 0 10px}
 .wx-ent-top .wx-ty-entry{font-size:17px;min-height:56px}
 @media(max-width:899px){.wx-ent-top{gap:6px}.wx-ent-top .wx-ty-entry{font-size:15px;min-height:52px;padding:7px 10px}}
@@ -312,7 +317,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
  body.wx-nav-open{overflow:hidden}
 }
 </style>
-<meta name="app-version" content="v24">
+<meta name="app-version" content="v25">
 </head>
 <body>
 <header class="app-hd">
@@ -320,7 +325,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="台日韓天氣">
     <h1>台日韓天氣</h1>
-    <span class="app-ver">v24</span>
+    <span class="app-ver">v25</span>
   </div>
 </header>
 <main id="app"></main>
@@ -1454,7 +1459,7 @@ function wxShHours(box,hs){
 var wxSh={busy:false,file:null,html:"",name:"",miss:0,list:[],imgs:""};
 function wxShStatic(html){
   var t=document.createElement("template");t.innerHTML=html;var r=t.content;
-  r.querySelectorAll("input,label,select,.wx-side,.wx-scrim,.wx-topbar,.wx-ent,.wx-search,.wx-pills,.wx-ty-bar,.wx-ty-tabs,.wx-ty-grid,.wx-seg,[data-wxshare],[data-wxty],[data-wxeq=more],[data-wxeq=cat],[data-wx=toggle-fav],[data-wx=reset-day],[data-wx$=refresh]").forEach(function(e){e.remove();});
+  r.querySelectorAll("input,label,select,.wx-side,.wx-scrim,.wx-topbar,.wx-funcbar,.wx-ent,.wx-search,.wx-pills,.wx-ty-bar,.wx-ty-tabs,.wx-ty-grid,.wx-seg,[data-wxshare],[data-wxty],[data-wxeq=more],[data-wxeq=cat],[data-wx=toggle-fav],[data-wx=reset-day],[data-wx$=refresh]").forEach(function(e){e.remove();});
   /* 官方網站的連結留著；包住圖片的連結拆掉 */
   r.querySelectorAll(".wx-layout").forEach(function(e){e.removeAttribute("class");});
   r.querySelectorAll("a").forEach(function(a){if(a.querySelector("img"))a.replaceWith.apply(a,[].slice.call(a.childNodes));else if(a.setAttribute("rel","noopener noreferrer"),!/^https:\/\/([\w-]+\.)*(cwa\.gov\.tw|jma\.go\.jp|weather\.go\.kr|usgs\.gov)\//.test(a.getAttribute("href")||""))a.remove();});
@@ -1478,7 +1483,7 @@ function wxShRadar(){
 function wxShWeather(){
   var keep=[wxState.selDate,wxTy.page,wxEq.page,wxState.view],d=wxState.data,G=WX_REGION[wxState.country];wxShA=wxShAudit(d);wxTy.page=wxEq.page=false;
   try{
-    wxState.selDate="";var main=wxShStatic(weatherTabHtml());main.querySelector(".wx-maincol").insertAdjacentHTML("beforeend",wxShStr(wxShStatic(wxRadarCardHtml(wxState.loc)+wxAirportCardHtml())));var rows=main.querySelectorAll(".wx-dayrow"),hb=main.querySelector(".wx-hourly");
+    wxState.selDate="";wxState.view="weather";var main=wxShStatic(weatherTabHtml());main.querySelector(".wx-maincol").insertAdjacentHTML("beforeend",wxShStr(wxShStatic(wxAirportCardHtml())));var rows=main.querySelectorAll(".wx-dayrow"),hb=main.querySelector(".wx-hourly");
     if(hb){wxShHours(hb,d.hourly);if(wxShA.now.length)hb.insertAdjacentHTML("afterend",wxShFlag({bad:wxShA.now.join("；")}));}
     main.querySelectorAll("a").forEach(function(a){if(a.closest("section").querySelector(".wx-alerts")){a.setAttribute("href",G.warn);a.textContent="↗ "+G.wl;}});
     /* 10 日預報每一天都能點開看逐時 */
@@ -1921,14 +1926,8 @@ function weatherTabHtml(){
   if(wxState.loadedId!==wxState.loc.id&&!wxState.loading)setTimeout(function(){wxLoadWeather(false);},0);
   if(wxState.apCountry!==wxState.country&&!wxState.apLoading)setTimeout(function(){wxLoadAirports(false);},0);
   var loc=wxState.loc,d=wxState.data,isFav=wxState.favs.some(function(f){return f.id===loc.id;});
-  var html='<div class="wx-shell" aria-label="台日韓即時天氣"><div class="wx-layout"><aside class="wx-side" aria-label="天氣選單"><div class="wx-side-h">國家</div>';
-  html+='<div class="wx-topbar"><div class="wx-tabs">'+WX_COUNTRIES.map(function(c){return '<button type="button" class="wx-tab'+(wxState.country===c.id?" on":"")+'" data-wx="country" data-wx-val="'+c.id+'">'+c.name+'</button>';}).join("")+'</div><div class="wx-topbar-actions"><button type="button" class="wx-pill" data-wxshare="1" style="padding:6px 11px">📤 分享</button><button type="button" class="wx-pill" data-wx="refresh" aria-label="更新" style="padding:6px 11px">↻</button></div></div>';
+  var html='<div class="wx-shell" aria-label="台日韓即時天氣"><div class="wx-layout"><aside class="wx-side" aria-label="天氣選單">';
   html+='<div class="wx-side-h">地點</div>';
-  html+='<div class="wx-search"><input type="text" id="wxSearchInput" value="'+esc(wxState.query)+'" placeholder="🔍 搜尋台日韓鄉鎮市區（例：礁溪、京都、釜山）" autocomplete="off">';
-  if(wxState.query.trim()){
-    html+='<div class="wx-drop">'+(wxState.searching?'<button type="button" disabled>搜尋中…</button>':wxState.hits.length?wxState.hits.map(function(h,i){return '<button type="button" data-wx="pick-hit" data-wx-val="'+i+'"><span>'+esc(h.fullName)+'</span><span class="small dim">'+h.country+'</span></button>';}).join(""):'<button type="button" disabled>找不到相符地點</button>')+'</div>';
-  }
-  html+='</div>';
   var presetList=WX_PRESETS[wxState.country]||[];
   var locExpanded=wxState.country!=="TW"||(wxState.locOpen===null?presetList.slice(3).some(function(p){return p.id===loc.id;}):wxState.locOpen);
   var shownPresets=locExpanded?presetList:presetList.slice(0,3);
@@ -1938,11 +1937,19 @@ function weatherTabHtml(){
   if(wxState.favs.length){
     html+='<div class="wx-side-h">★ 收藏</div><div class="wx-pills">'+wxState.favs.map(function(p){return '<button type="button" class="wx-pill fav'+(loc.id===p.id?" on":"")+'" data-wx="fav-loc" data-wx-val="'+esc(p.id)+'">★ '+esc(p.name)+'</button>';}).join("")+'</div>';
   }
-  html+='<div class="wx-side-h">功能</div>'+[["weather","🌤️ 天氣預報"],["flight","🛫 航班追蹤"],["radar","🌧️ 雷達回波"],["airport","✈️ 機場天氣"]].map(function(v){return '<button type="button" class="wx-viewbtn'+(wxState.view===v[0]?" on":"")+'" data-wx="view" data-wx-val="'+v[0]+'">'+v[1]+'</button>';}).join("");
-  html+='</aside><div class="wx-scrim" data-wxnav="close"></div><div class="wx-maincol"><div class="wx-ent wx-ent-top" aria-label="颱風與地震">'+wxTyEntryHtml()+wxEqEntryHtml()+'</div>';
+  html+='</aside><div class="wx-scrim" data-wxnav="close"></div><div class="wx-maincol">';
+  /* 國家列在颱風列上面；功能列移上方（雷達回波掛回天氣預報下方，不再獨立一頁） */
+  html+='<div class="wx-topbar"><div class="wx-tabs" aria-label="國家">'+WX_COUNTRIES.map(function(c){return '<button type="button" class="wx-tab'+(wxState.country===c.id?" on":"")+'" data-wx="country" data-wx-val="'+c.id+'">'+c.name+'</button>';}).join("")+'</div><div class="wx-topbar-actions"><button type="button" class="wx-pill" data-wxshare="1" style="padding:6px 11px">📤 分享</button><button type="button" class="wx-pill" data-wx="refresh" aria-label="更新" style="padding:6px 11px">↻</button></div></div>';
+  html+='<div class="wx-funcbar" aria-label="功能">'+[["weather","🌤️ 天氣預報"],["flight","🛫 航班追蹤"],["airport","✈️ 機場天氣"]].map(function(v){return '<button type="button" class="wx-viewbtn'+(wxState.view===v[0]?" on":"")+'" data-wx="view" data-wx-val="'+v[0]+'">'+v[1]+'</button>';}).join("")+'</div>';
+  html+='<div class="wx-ent wx-ent-top" aria-label="颱風與地震">'+wxTyEntryHtml()+wxEqEntryHtml()+'</div>';
   if(wxState.view==="flight")return html+wxFlightCardHtml()+'</div></div></div>';
-  if(wxState.view==="radar")return html+wxRadarCardHtml(loc)+'</div></div></div>';
   if(wxState.view==="airport")return html+wxAirportCardHtml()+'</div></div></div>';
+  /* 地區搜尋在天氣預報第二層（颱風列下方、預報內容上方） */
+  html+='<div class="wx-search"><input type="text" id="wxSearchInput" value="'+esc(wxState.query)+'" placeholder="🔍 搜尋台日韓鄉鎮市區（例：礁溪、京都、釜山）" autocomplete="off">';
+  if(wxState.query.trim()){
+    html+='<div class="wx-drop">'+(wxState.searching?'<button type="button" disabled>搜尋中…</button>':wxState.hits.length?wxState.hits.map(function(h,i){return '<button type="button" data-wx="pick-hit" data-wx-val="'+i+'"><span>'+esc(h.fullName)+'</span><span class="small dim">'+h.country+'</span></button>';}).join(""):'<button type="button" disabled>找不到相符地點</button>')+'</div>';
+  }
+  html+='</div>';
   var isJpKr=(wxState.country==="JP"||wxState.country==="KR");
   var heroScene=d?wxSceneKey(d.cur.code,d.cur.isDay,{temp:d.cur.temp,prob:d.cur.prob,snow:d.cur.snow,isJpKr:isJpKr}):"";
   var curSnow=d&&(heroScene==="snow");
@@ -1986,6 +1993,7 @@ function weatherTabHtml(){
     }).join("");
     html+='</section>';
   }
+  html+=wxRadarCardHtml(loc);
   html+='</div></div></div>';
   return html;
 }
