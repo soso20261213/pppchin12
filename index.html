@@ -248,7 +248,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap}
 
-/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在內容最上方颱風列上、預設全部打開：航班作業區在左側欄、內容預報→雷達→機場天氣、功能鈕只跳轉 v27；台灣地點預設冬山羅東宜蘭、其餘收合 */
+/* 左側地點欄＋桌面加寬＋手機漢堡收合；國家列在內容最上方颱風列上、預設全部打開：航班作業區在左側欄、內容預報→雷達→10日預報→機場天氣、功能鈕只跳轉 v28；台灣地點預設冬山羅東宜蘭、其餘收合 */
 .wx-side .wx-flight-card{margin:0;padding:12px;border-radius:14px}
 .wx-side .wx-flight-card .wx-subhead{flex-direction:column;align-items:stretch}
 .wx-side .wx-flight-card .wx-subhead .wx-pill{width:100%;text-align:center;min-height:38px}
@@ -318,7 +318,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
  body.wx-nav-open{overflow:hidden}
 }
 </style>
-<meta name="app-version" content="v27">
+<meta name="app-version" content="v28">
 </head>
 <body>
 <header class="app-hd">
@@ -326,7 +326,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px 36px}
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="台日韓天氣">
     <h1>台日韓天氣</h1>
-    <span class="app-ver">v27</span>
+    <span class="app-ver">v28</span>
   </div>
 </header>
 <main id="app"></main>
@@ -1942,7 +1942,7 @@ function weatherTabHtml(){
     html+='<div class="wx-side-h">★ 收藏</div><div class="wx-pills">'+wxState.favs.map(function(p){return '<button type="button" class="wx-pill fav'+(loc.id===p.id?" on":"")+'" data-wx="fav-loc" data-wx-val="'+esc(p.id)+'">★ '+esc(p.name)+'</button>';}).join("")+'</div>';
   }
   html+='</aside><div class="wx-scrim" data-wxnav="close"></div><div class="wx-maincol">';
-  /* 國家列在內容最上方、颱風列上面；預報→雷達→機場天氣全部預設打開 */
+  /* 國家列在內容最上方、颱風列上面；預報→雷達→10日預報→機場天氣全部預設打開 */
   html+='<div class="wx-topbar"><div class="wx-tabs" aria-label="國家">'+WX_COUNTRIES.map(function(c){return '<button type="button" class="wx-tab'+(wxState.country===c.id?" on":"")+'" data-wx="country" data-wx-val="'+c.id+'">'+c.name+'</button>';}).join("")+'</div><div class="wx-topbar-actions"><button type="button" class="wx-pill" data-wxshare="1" style="padding:6px 11px">📤 分享</button><button type="button" class="wx-pill" data-wx="refresh" aria-label="更新" style="padding:6px 11px">↻</button></div></div>';
   html+='<div class="wx-ent wx-ent-top" aria-label="颱風與地震">'+wxTyEntryHtml()+wxEqEntryHtml()+'</div>';
   /* 地區搜尋在天氣預報第二層（颱風列下方、預報內容上方） */
@@ -1985,6 +1985,7 @@ function weatherTabHtml(){
     var hrList=selDate?((d.hourlyByDate&&d.hourlyByDate[selDate])||[]):(useCwaHr?wxCwaFc.hours:d.hourly);
     html+='<section class="wx-card" id="wxHourlyCard"><div class="wx-subhead"><h3 style="font-size:16px">'+esc(hrTitle)+'</h3>'+(selDate?'<button type="button" class="wx-pill wx-backnow" data-wx="reset-day">回到現在</button>':'')+'</div>'+
       (hrList.length?'<div class="wx-hourly" id="wxHourlyScroll">'+hrList.map(function(h){var hm=wxWmo(h.code,h.isDay),isSn=wxHourSnow(h,isJpKr);var foot=isSn?'<div class="wx-hr-snow">❄️'+h.prob+'%</div>':'<div style="font-size:12px;color:#7dd3fc;font-weight:700">'+(h.temp<=0?"💧":"🌧️")+h.prob+'%</div>';return '<div class="wx-hr'+(isSn?' is-snow':'')+'"><div class="dim">'+h.hour+'</div><div style="font-size:20px;margin:3px 0">'+(isSn&&!wxIsSnow(h.code)&&h.snow>0?'❄️':wxWarmSnow(h)?'🌧️':hm.e)+'</div><div style="font-weight:800">'+h.temp+'°</div>'+foot+'</div>';}).join("")+'</div>':'<p class="dim" style="margin:4px 0 0">此日期僅提供單日預報，無逐時資料。</p>')+wxWarmNote(hrList)+'</section>';
+    html+=wxRadarCardHtml(loc); /* 雷達回波圖在10日預報上面 v28 */
     var vis=d.daily.slice(0,10),r24=wxRain24(d,isJpKr);
     var mn=Math.min.apply(null,vis.map(function(x){return x.tmin;})),mx=Math.max.apply(null,vis.map(function(x){return x.tmax;}));if(mx===mn)mx=mn+1;
     html+='<section class="wx-card"><div class="wx-subhead"><h3>10 日預報</h3><span class="dim" style="font-size:12px">'+(r24.pop_24h_max==null?"":"24 小時內最高 "+r24.pop_24h_max+"%（"+wxMd(r24.pop_24h_max_at)+"）")+'</span></div>';
@@ -1994,7 +1995,7 @@ function weatherTabHtml(){
     }).join("");
     html+='</section>';
   }
-  html+=wxRadarCardHtml(loc);
+  if(!d)html+=wxRadarCardHtml(loc); /* 無預報資料時雷達仍在機場天氣上方 */
   html+=wxAirportCardHtml();
   html+='</div></div></div>';
   return html;
