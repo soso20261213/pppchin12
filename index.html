@@ -322,8 +322,17 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px calc(36px + var(--bottom-
  body.wx-nav-open .wx-scrim{opacity:1;pointer-events:auto}
  body.wx-nav-open{overflow:hidden}
 }
+
+/* ===== 天氣漢堡改窄（只手機）：302px -> 176px，字不換行 ===== */
+@media(max-width:899.98px){
+ .wx-side{width:min(176px,78vw);padding:12px 8px calc(16px + env(safe-area-inset-bottom,0px))}
+ .wx-funcbar .wx-viewbtn{padding:10px 8px;white-space:nowrap}
+ .wx-side .wx-pills .wx-pill{padding:9px 8px;white-space:nowrap}
+ .wx-side .wx-flight-card{padding:8px}
+ .wx-side .wx-flight-card h3{font-size:15px;white-space:nowrap}
+}
 </style>
-<meta name="app-version" content="v33">
+<meta name="app-version" content="v34">
 </head>
 <body>
 <header class="app-hd">
@@ -331,7 +340,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px calc(36px + var(--bottom-
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="台日韓天氣">
     <h1>台日韓天氣</h1>
-    <span class="app-ver">v33</span>
+    <span class="app-ver">v34</span>
   </div>
 </header>
 <main id="app"></main>
