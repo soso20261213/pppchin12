@@ -6,13 +6,13 @@
 <meta name="googlebot" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141530">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icon-512-v1.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="apple-touch-icon-v1.png" sizes="512x512">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="台日韓天氣">
-<title>台日韓天氣</title>
+<meta name="apple-mobile-web-app-title" content="天氣">
+<title>天氣</title>
 <meta name="description" content="台日韓即時天氣、逐時預報、10 日預報、雷達回波、各機場天氣、颱風與地震資訊。">
 <style>
 :root{color-scheme:dark;--bottom-padding:0px}
@@ -332,15 +332,15 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px calc(36px + var(--bottom-
  .wx-side .wx-flight-card h3{font-size:15px;white-space:nowrap}
 }
 </style>
-<meta name="app-version" content="v34">
+<meta name="app-version" content="v35">
 </head>
 <body>
 <header class="app-hd">
   <button type="button" id="wxBurger" aria-label="開啟天氣選單" aria-expanded="false">☰</button>
   <div class="app-brand">
-    <img src="icon-192-v1.png" alt="台日韓天氣">
-    <h1>台日韓天氣</h1>
-    <span class="app-ver">v34</span>
+    <img src="icon-192-v1.png" alt="天氣">
+    <h1>天氣</h1>
+    <span class="app-ver">v35</span>
   </div>
 </header>
 <main id="app"></main>
@@ -2001,9 +2001,6 @@ function weatherTabHtml(){
 
   }else{html+='</div></div>';}
   if(d){
-    var alerts=wxSevereAlerts(d);
-    html+='<section class="wx-card"><div class="wx-subhead"><h3>⚠️ 天氣提醒</h3>'+'<a class="wx-link" href="'+WX_REGION[wxState.country].warn+'" target="_blank" rel="noopener noreferrer">↗ '+WX_REGION[wxState.country].wl+'</a>'+'</div><div class="wx-alerts">'+
-      (alerts.length?alerts.map(function(a){return '<div class="wx-alert '+a.lv+'">'+esc(a.txt)+'</div>';}).join(""):'')+'</div></section>';
     var selDate=wxState.selDate||"";
     html+=wxTrendHtml(d);
     var cwaTgt=wxState.country==="TW"?wxCwaTarget(loc,d&&d.obs):null;
@@ -2015,6 +2012,9 @@ function weatherTabHtml(){
       (hrList.length?'<div class="wx-hourly" id="wxHourlyScroll">'+hrList.map(function(h){var hm=wxWmo(h.code,h.isDay),isSn=wxHourSnow(h,isJpKr);var foot=isSn?'<div class="wx-hr-snow">❄️'+h.prob+'%</div>':'<div style="font-size:12px;color:#7dd3fc;font-weight:700">'+(h.temp<=0?"💧":"🌧️")+h.prob+'%</div>';return '<div class="wx-hr'+(isSn?' is-snow':'')+'"><div class="dim">'+h.hour+'</div><div style="font-size:20px;margin:3px 0">'+(isSn&&!wxIsSnow(h.code)&&h.snow>0?'❄️':wxWarmSnow(h)?'🌧️':hm.e)+'</div><div style="font-weight:800">'+h.temp+'°</div>'+foot+'</div>';}).join("")+'</div>':'<p class="dim" style="margin:4px 0 0">此日期僅提供單日預報，無逐時資料。</p>')+wxWarmNote(hrList)+'</section>';
     html+=wxRadarCardHtml(loc); /* 雷達回波圖在10日預報上面 */
     html+=wxQpfCardHtml(); /* 定量降水4張在雷達下方、10日預報上方 v33 */
+    var alerts=wxSevereAlerts(d);
+    html+='<section class="wx-card"><div class="wx-subhead"><h3>⚠️ 天氣提醒</h3>'+'<a class="wx-link" href="'+WX_REGION[wxState.country].warn+'" target="_blank" rel="noopener noreferrer">↗ '+WX_REGION[wxState.country].wl+'</a>'+'</div><div class="wx-alerts">'+
+      (alerts.length?alerts.map(function(a){return '<div class="wx-alert '+a.lv+'">'+esc(a.txt)+'</div>';}).join(""):'')+'</div></section>';
     var vis=d.daily.slice(0,10),r24=wxRain24(d,isJpKr);
     var mn=Math.min.apply(null,vis.map(function(x){return x.tmin;})),mx=Math.max.apply(null,vis.map(function(x){return x.tmax;}));if(mx===mn)mx=mn+1;
     html+='<section class="wx-card"><div class="wx-subhead"><h3>10 日預報</h3><span class="dim" style="font-size:12px">'+(r24.pop_24h_max==null?"":"24 小時內最高 "+r24.pop_24h_max+"%（"+wxMd(r24.pop_24h_max_at)+"）")+'</span></div>';

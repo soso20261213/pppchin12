@@ -1,6 +1,6 @@
 {
-  "name": "台日韓天氣",
-  "short_name": "台日韓天氣",
+  "name": "天氣",
+  "short_name": "天氣",
   "lang": "zh-Hant",
   "description": "台日韓即時天氣、逐時預報、10 日預報、雷達回波、各機場天氣、颱風與地震資訊",
   "start_url": ".",
