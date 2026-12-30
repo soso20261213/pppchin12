@@ -332,7 +332,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px calc(36px + var(--bottom-
  .wx-side .wx-flight-card h3{font-size:15px;white-space:nowrap}
 }
 </style>
-<meta name="app-version" content="v35">
+<meta name="app-version" content="v36">
 </head>
 <body>
 <header class="app-hd">
@@ -340,7 +340,7 @@ main#app{max-width:720px;margin:0 auto;padding:8px 8px calc(36px + var(--bottom-
   <div class="app-brand">
     <img src="icon-192-v1.png" alt="天氣">
     <h1>天氣</h1>
-    <span class="app-ver">v35</span>
+    <span class="app-ver">v36</span>
   </div>
 </header>
 <main id="app"></main>
@@ -2001,8 +2001,10 @@ function weatherTabHtml(){
 
   }else{html+='</div></div>';}
   if(d){
+    var alerts=wxSevereAlerts(d);
+    html+='<section class="wx-card"><div class="wx-subhead"><h3>⚠️ 天氣提醒</h3></div><div class="wx-alerts">'+
+      (alerts.length?alerts.map(function(a){return '<div class="wx-alert '+a.lv+'">'+esc(a.txt)+'</div>';}).join(""):'')+'</div></section>';
     var selDate=wxState.selDate||"";
-    html+=wxTrendHtml(d);
     var cwaTgt=wxState.country==="TW"?wxCwaTarget(loc,d&&d.obs):null;
     if(cwaTgt&&!selDate&&(wxCwaFc.key!==cwaTgt.key||!wxCwaFc.hours||Date.now()-wxCwaFc.at>=6e5))setTimeout(function(){wxCwaFcLoad(cwaTgt,false);},0);
     var useCwaHr=cwaTgt&&!selDate&&wxCwaFc.key===cwaTgt.key&&wxCwaFc.hours&&wxCwaFc.hours.length;
@@ -2012,9 +2014,8 @@ function weatherTabHtml(){
       (hrList.length?'<div class="wx-hourly" id="wxHourlyScroll">'+hrList.map(function(h){var hm=wxWmo(h.code,h.isDay),isSn=wxHourSnow(h,isJpKr);var foot=isSn?'<div class="wx-hr-snow">❄️'+h.prob+'%</div>':'<div style="font-size:12px;color:#7dd3fc;font-weight:700">'+(h.temp<=0?"💧":"🌧️")+h.prob+'%</div>';return '<div class="wx-hr'+(isSn?' is-snow':'')+'"><div class="dim">'+h.hour+'</div><div style="font-size:20px;margin:3px 0">'+(isSn&&!wxIsSnow(h.code)&&h.snow>0?'❄️':wxWarmSnow(h)?'🌧️':hm.e)+'</div><div style="font-weight:800">'+h.temp+'°</div>'+foot+'</div>';}).join("")+'</div>':'<p class="dim" style="margin:4px 0 0">此日期僅提供單日預報，無逐時資料。</p>')+wxWarmNote(hrList)+'</section>';
     html+=wxRadarCardHtml(loc); /* 雷達回波圖在10日預報上面 */
     html+=wxQpfCardHtml(); /* 定量降水4張在雷達下方、10日預報上方 v33 */
-    var alerts=wxSevereAlerts(d);
-    html+='<section class="wx-card"><div class="wx-subhead"><h3>⚠️ 天氣提醒</h3>'+'<a class="wx-link" href="'+WX_REGION[wxState.country].warn+'" target="_blank" rel="noopener noreferrer">↗ '+WX_REGION[wxState.country].wl+'</a>'+'</div><div class="wx-alerts">'+
-      (alerts.length?alerts.map(function(a){return '<div class="wx-alert '+a.lv+'">'+esc(a.txt)+'</div>';}).join(""):'')+'</div></section>';
+    var trendCard=wxTrendHtml(d);
+    html+=trendCard||('<section class="wx-card"><div class="wx-subhead"><h3>📢 官方警特報</h3><a class="wx-link" href="'+WX_REGION[wxState.country].warn+'" target="_blank" rel="noopener noreferrer">↗ '+WX_REGION[wxState.country].wl+'</a></div></section>');
     var vis=d.daily.slice(0,10),r24=wxRain24(d,isJpKr);
     var mn=Math.min.apply(null,vis.map(function(x){return x.tmin;})),mx=Math.max.apply(null,vis.map(function(x){return x.tmax;}));if(mx===mn)mx=mn+1;
     html+='<section class="wx-card"><div class="wx-subhead"><h3>10 日預報</h3><span class="dim" style="font-size:12px">'+(r24.pop_24h_max==null?"":"24 小時內最高 "+r24.pop_24h_max+"%（"+wxMd(r24.pop_24h_max_at)+"）")+'</span></div>';
