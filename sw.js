@@ -1,6 +1,6 @@
-// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（v38，氣象署預報改為 localStorage 60 分鐘跨頁共用快取與 15 分鐘失敗冷卻）
+// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（v39，地區膠囊移至查詢欄下方且單行不換行）
 const PREFIX="tw-jp-kr-weather-";
-const CACHE="tw-jp-kr-weather-v38";
+const CACHE="tw-jp-kr-weather-v39";
 const ASSETS=["./","./index.html","./manifest.webmanifest?v=4","./icon-192-v1.png","./icon-512-v1.png","./apple-touch-icon-v1.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
